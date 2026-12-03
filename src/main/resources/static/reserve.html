@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#262a2e">
+  <title>예약 - PNC</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="shell medium">
+  <header class="appbar"><button type="button" class="back-btn" id="backBtn" aria-label="뒤로가기" data-icon="back"></button><h1 id="barTitle">예약</h1><span class="spacer"></span></header>
+
+  <main class="screen-body" id="formView">
+    <div class="lot-card"><b id="lotName">주차장 정보를 불러오는 중…</b><span id="lotAddr"></span></div>
+    <form id="reserveForm" novalidate>
+      <div class="row2">
+        <div class="field"><label for="rDate">방문 날짜</label><input class="input" id="rDate" type="date"></div>
+        <div class="field"><label for="rStart">시작 시각</label><select class="select" id="rStart"></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="rHours">이용 시간</label><select class="select" id="rHours"></select></div>
+        <div class="field"><label for="rCarType">차종</label><select class="select" id="rCarType"></select></div>
+      </div>
+      <div class="field"><label for="rCarNumber">차량 번호</label><input class="input" id="rCarNumber" placeholder="12가3456" autocomplete="off"></div>
+      <div class="field">
+        <span class="label" id="timingLabel">선불 / 후불</span>
+        <div class="seg" role="radiogroup" aria-labelledby="timingLabel">
+          <label><input type="radio" name="payTiming" value="PREPAY" checked><span>선불 (지금 결제)</span></label>
+          <label><input type="radio" name="payTiming" value="POSTPAY"><span>후불 (출차 시 정산)</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="rPay">결제 정보</label>
+        <select class="select" id="rPay"></select>
+        <p class="hint" id="payHint"></p>
+      </div>
+      <div class="quote" id="quoteBox" aria-live="polite">요금을 계산하는 중…</div>
+      <p class="foot-note" id="overtimeNote">예약 종료 후 10분까지는 무료, 그 뒤로는 5분마다 500원, 30분마다 최대 1,000원의 초과 요금이 붙습니다.</p>
+    </form>
+  </main>
+  <footer class="screen-foot" id="formFoot">
+    <button type="button" class="btn btn-sign btn-block" id="submitBtn">정산하기</button>
+  </footer>
+
+  <!-- 정산 완료 / 예약 완료 / 결제 오류 / 예약 실패 -->
+  <main class="screen-body" id="resultView" hidden>
+    <div class="result" id="resultBox">
+      <div class="mark" id="resultMark" aria-hidden="true">P</div>
+      <h2 id="resultTitle"></h2>
+      <p class="reason" id="resultReason"></p>
+    </div>
+    <dl class="summary" id="resultSummary" hidden></dl>
+  </main>
+  <footer class="screen-foot" id="okFoot" hidden>
+    <a class="btn btn-ghost" href="/my.html">나의 예약</a>
+    <a class="btn btn-sign" href="/main.html">메인화면</a>
+  </footer>
+  <footer class="screen-foot" id="failFoot" hidden>
+    <button type="button" class="btn btn-ghost" id="failBack">뒤로가기</button>
+    <a class="btn btn-danger" href="/main.html">취소</a>
+  </footer>
+</div>
+<script src="/js/common.js"></script>
+<script src="/js/reserve.js"></script>
+</body>
+</html>

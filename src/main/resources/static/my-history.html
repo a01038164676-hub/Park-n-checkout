@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#262a2e">
+  <title>과거예약조회 - PNC</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="shell wide">
+  <header class="appbar">
+    <a class="back-btn" id="backBtn" href="/my.html" aria-label="나의 예약으로" data-icon="back"></a>
+    <button type="button" class="bar-text" id="cancelSel" hidden>취소</button>
+    <h1 id="barTitle">과거예약조회</h1>
+    <button type="button" class="bar-text" id="selBtn" hidden>선택</button>
+    <button type="button" class="bar-text" id="allBtn" hidden>전체선택</button>
+  </header>
+  <main class="screen-body">
+    <p class="hint history-note" id="note"></p>
+    <section id="list" aria-label="과거 예약" aria-live="polite"></section>
+  </main>
+  <footer class="del-bar" id="delBar" hidden>
+    <button type="button" class="bar-text danger" id="delBtn" disabled>삭제</button>
+  </footer>
+</div>
+<script src="/js/common.js"></script>
+<script src="/js/resv-card.js"></script>
+<script src="/js/my-history.js"></script>
+</body>
+</html>

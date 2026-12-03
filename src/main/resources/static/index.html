@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#262a2e">
+  <title>Park N Checkout</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="shell landing-shell">
+  <main class="landing">
+    <div class="landing-top">
+      <div class="p-sign" aria-hidden="true">P</div>
+      <h1>Park N Checkout</h1>
+      <p>주차장을 찾고, 자리를 맡고, 나갈 때는 등록한 카드로 알아서 정산됩니다.</p>
+    </div>
+    <div class="lane" aria-hidden="true"></div>
+    <div class="landing-actions">
+      <a class="btn btn-sign" href="/signup.html">회원가입</a>
+      <a class="btn btn-ghost" href="/login.html">로그인</a>
+    </div>
+    <a class="guest-link" href="/guest.html">회원가입 없이 휴대폰 인증으로 예약하기</a>
+  </main>
+</div>
+<script>
+  // 이미 로그인한 상태면 바로 메인 화면으로
+  try { if (localStorage.getItem("pnc.accessToken")) location.replace("/main.html"); } catch (e) { /* ignore */ }
+</script>
+<script src="/js/common.js"></script>
+</body>
+</html>

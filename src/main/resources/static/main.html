@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#262a2e">
+  <title>PNC 주차장 찾기</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="shell main-shell">
+  <div class="map-area" id="mapArea">
+    <!-- 지도 라이브러리가 #map 에 position:relative 를 직접 넣어도 크기가 유지되도록, 바깥 칸(map-wrap)이 크기를 정하고 #map 은 100% 로 채움 -->
+    <div class="map-wrap"><div id="map" role="application" aria-label="주차장 지도"></div></div>
+    <div id="mapFallback" class="map-fallback" hidden>
+      <div class="box" role="alert">
+        <b id="mapFallbackTitle">지도를 불러오지 못했습니다</b>
+        <p id="mapFallbackText"></p>
+        <div class="row2">
+          <a class="btn btn-ghost btn-sm" href="/map-check.html">지도 연결 진단</a>
+          <button type="button" class="btn btn-sm" id="mapFallbackClose">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" id="areaSearch" class="area-search" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
+      이 위치에서 검색
+    </button>
+
+    <!-- 검색창: 휴대폰은 지도 위쪽, PC 는 맨 위 메뉴 막대 가운데로 옮겨짐 (main.js) -->
+    <div class="search-wrap" id="searchWrap">
+      <!-- 검색창 + 바로 오른쪽 즐겨찾기(별) 버튼 -->
+      <div class="search-row">
+        <form id="searchForm" class="searchbar" role="search" autocomplete="off">
+          <button type="button" id="modeToggle" class="mode-toggle" aria-pressed="false" title="AI 자연어 검색 켜기/끄기">AI 검색</button>
+          <input id="searchInput" type="search" aria-label="주차장 검색" placeholder="지역·건물·장소 또는 주차장 이름"
+                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="historyList">
+          <button class="search-btn" type="submit" aria-label="검색" data-icon="search"></button>
+        </form>
+        <button type="button" id="favBtn" class="fav-btn" aria-expanded="false" aria-controls="favPanel"
+                aria-label="즐겨찾기 목록 열기" title="즐겨찾기" data-icon="star"></button>
+      </div>
+      <!-- 검색창을 누르면 나오는 최근 검색어 -->
+      <div id="searchHistory" class="search-history" hidden>
+        <div class="history-head"><span>최근 검색</span><button type="button" id="historyClear" class="link-btn">전체 삭제</button></div>
+        <ul id="historyList" role="listbox" aria-label="최근 검색어"></ul>
+      </div>
+      <!-- 별 버튼을 누르면 나오는 즐겨찾기 목록 (저장한 순서대로) -->
+      <div id="favPanel" class="search-history fav-panel" hidden>
+        <div class="history-head"><span>즐겨찾기</span><span id="favCount" class="fav-count"></span></div>
+        <ol id="favList" aria-label="즐겨찾기 주차장"></ol>
+        <p id="favEmpty" class="fav-empty" hidden>아직 저장한 주차장이 없습니다. 검색 결과나 주차장 상세에서 별을 누르면 여기에 저장한 순서대로 모입니다.</p>
+      </div>
+    </div>
+
+    <!-- 휴대폰: 지도 위에 겹쳐 표시 / PC: 왼쪽 패널 (검색 결과 목록 -> 주차장 상세) -->
+    <aside class="side-panel" id="sidePanel" aria-label="검색 결과와 주차장 정보">
+      <div id="aiNote" class="ai-note" hidden></div>
+      <section id="results" class="results" hidden aria-labelledby="resultsTitle">
+        <header>
+          <div class="results-title"><h2 id="resultsTitle">검색 결과</h2><p id="resultsSub" class="results-sub"></p></div>
+          <!-- 3단계 정렬: 1·2단계를 통과한 주차장을 고른 순서로 -->
+          <div class="sort-wrap">
+            <button type="button" id="sortBtn" class="sort-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="sortMenu">
+              <span id="sortLabel">AI 추천순</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <ul id="sortMenu" class="sort-menu" role="listbox" aria-label="정렬" tabindex="-1" hidden></ul>
+          </div>
+          <button type="button" class="icon-btn" id="closeResults" aria-label="검색 결과 닫기" data-icon="close"></button>
+        </header>
+        <ol id="resultsList"></ol>
+        <label class="results-foot" id="autoUpdateRow"><input type="checkbox" id="autoUpdate"> 지도 이동 시 결과 업데이트</label>
+      </section>
+
+      <!-- 주차장 아이콘을 누르면 아래에서 올라오는 상세 화면 -->
+      <section id="sheet" class="sheet" hidden aria-labelledby="lotName">
+        <div class="grabber" aria-hidden="true"></div>
+        <div class="sheet-head">
+          <h2 id="lotName"></h2>
+          <button type="button" class="fav-toggle" id="lotFav" aria-pressed="false" aria-label="즐겨찾기에 저장" data-icon="star"></button>
+          <button type="button" class="icon-btn" id="closeSheet" aria-label="상세 닫기" data-icon="close"></button>
+        </div>
+        <p class="addr" id="lotAddr"></p>
+        <div class="badges" id="lotBadges"></div>
+        <div class="status-line" id="lotStatus"></div>
+        <p class="fee-date" id="feeDate">오늘 기준</p>
+        <div class="fees">
+          <div><small>1시간 주차요금</small><strong class="num" id="feeHourly">-</strong></div>
+          <div><small>종일 주차요금</small><strong class="num" id="feeDaily">-</strong></div>
+        </div>
+        <p class="hint overtime-line" id="lotOvertime"></p>
+        <div class="date-pick" id="datePick" hidden>
+          <div class="row3">
+            <div class="field"><label for="pickMonth">월</label><input class="input num" id="pickMonth" type="number" min="1" max="12" inputmode="numeric"></div>
+            <div class="field"><label for="pickDay">일</label><input class="input num" id="pickDay" type="number" min="1" max="31" inputmode="numeric"></div>
+            <button type="button" class="btn btn-sign" id="pickApply">적용</button>
+          </div>
+          <p class="fmsg" id="pickMsg" role="status" aria-live="polite"></p>
+        </div>
+        <div class="sheet-foot">
+          <button type="button" class="cal-btn" id="calBtn" aria-expanded="false" aria-controls="datePick" aria-label="날짜를 골라 요금 보기" data-icon="calendar"></button>
+          <button type="button" class="btn btn-sign" id="reserveBtn">예약하기</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+  <nav class="tabbar" data-active="home" data-search="true"></nav>
+</div>
+<script src="/js/common.js"></script>
+<script src="/js/mapkit.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#262a2e">
+  <title>공공데이터 연결 확인 - PNC</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="shell medium">
+  <header class="appbar"><button type="button" class="back-btn" id="backBtn" aria-label="뒤로가기" data-icon="back"></button><h1>공공데이터 연결 확인</h1><span class="spacer"></span></header>
+  <main class="screen-body">
+    <p class="screen-lead">주차장 정보(전국주차장정보표준데이터)가 실제로 받아지고 DB 에 들어갔는지 순서대로 확인합니다.</p>
+    <ol class="check-list" id="checks"><li><span class="st">…</span><b>확인 중</b><p>공공데이터포털에 1건만 요청해 보는 중입니다 (최대 1분).</p></li></ol>
+
+    <section class="card sync-card" id="progressCard" hidden aria-labelledby="hProgress" style="margin-top:16px">
+      <h2 id="hProgress">받는 중</h2>
+      <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+      <p class="hint" id="progressText" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" style="margin-top:16px" aria-labelledby="hAdvice">
+      <h2 id="hAdvice">결론</h2>
+      <p id="advice" class="hint">확인 중…</p>
+      <div class="settings-actions">
+        <button type="button" class="btn btn-sign" id="syncBtn">공공데이터 다시 받기</button>
+        <button type="button" class="btn btn-ghost" id="rerun">다시 확인</button>
+      </div>
+      <p class="fmsg" id="syncMsg" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+</div>
+<script src="/js/common.js"></script>
+<script src="/js/data-check.js"></script>
+</body>
+</html>

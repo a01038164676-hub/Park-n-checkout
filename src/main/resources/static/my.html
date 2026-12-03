@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#262a2e">
+  <title>나의 예약 - PNC</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="shell wide">
+  <header class="appbar"><a class="back-btn" href="/main.html" aria-label="메인 화면으로" data-icon="back"></a><h1>나의 예약</h1><span class="spacer"></span></header>
+  <main class="screen-body">
+    <section id="list" aria-label="진행 중인 예약" aria-live="polite"></section>
+    <a class="history-link" href="/my-history.html">
+      <span><b>과거예약조회</b><small>출차를 마쳤거나 취소했거나 이용 시간이 지난 예약</small></span>
+      <span class="chev" aria-hidden="true">›</span>
+    </a>
+  </main>
+  <nav class="tabbar" data-active="my"></nav>
+
+  <dialog id="checkoutDialog" aria-labelledby="coHead">
+    <div class="dlg-head"><h2 id="coHead">출차 정산</h2><button type="button" class="icon-btn" id="closeCheckout" aria-label="닫기" data-icon="close"></button></div>
+    <div class="dlg-body">
+      <form id="checkoutForm">
+        <p id="checkoutInfo" class="hint"></p>
+        <div class="field">
+          <label for="exitTime">출차 시각 <span class="opt">(비워 두면 지금)</span></label>
+          <input class="input" type="datetime-local" id="exitTime">
+          <p class="hint" id="overtimeRule">시연용: 예약 종료보다 늦은 시각을 넣으면 초과 요금이 자동 결제되는 것을 볼 수 있습니다.</p>
+        </div>
+        <button class="btn btn-sign btn-block" type="submit">출차하고 정산하기</button>
+      </form>
+      <div class="result" id="checkoutResult" hidden>
+        <div class="mark" id="coMark" aria-hidden="true">P</div>
+        <h2 id="coTitle"></h2>
+        <p class="reason" id="coMsg"></p>
+        <button type="button" class="btn btn-sign btn-block" id="coClose">확인</button>
+      </div>
+    </div>
+  </dialog>
+</div>
+<script src="/js/common.js"></script>
+<script src="/js/resv-card.js"></script>
+<script src="/js/my.js"></script>
+</body>
+</html>

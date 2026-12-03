@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#262a2e">
+  <title>비회원 예약 - PNC</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="shell narrow">
+  <header class="appbar"><a class="back-btn" href="/" aria-label="초기 화면으로" data-icon="back"></a><h1 id="barTitle">비회원 예약</h1><span class="spacer"></span></header>
+  <main class="screen-body">
+    <p class="screen-lead">휴대폰 인증만 하면 회원가입 없이 예약할 수 있습니다.</p>
+    <form id="guestForm" novalidate>
+      <div class="field">
+        <label for="phone">휴대폰 번호</label>
+        <div class="inline">
+          <input class="input num" id="phone" type="tel" inputmode="tel" placeholder="010-1234-5678" autocomplete="tel">
+          <button type="button" class="btn btn-ghost" id="sendSms">인증번호 받기</button>
+        </div>
+        <p class="dev-code" id="devCode" hidden></p>
+      </div>
+      <div class="field"><label for="code">인증번호</label><input class="input num" id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+      <div class="row2">
+        <div class="field"><label for="carNumber">차량 번호</label><input class="input" id="carNumber" placeholder="12가3456"></div>
+        <div class="field"><label for="carType">차종</label><select class="select" id="carType"></select></div>
+      </div>
+    </form>
+  </main>
+  <footer class="screen-foot">
+    <a class="btn btn-ghost" href="/">뒤로가기</a>
+    <button type="button" class="btn btn-sign" id="guestBtn">인증하고 시작</button>
+  </footer>
+</div>
+<script src="/js/common.js"></script>
+<script src="/js/guest.js"></script>
+</body>
+</html>

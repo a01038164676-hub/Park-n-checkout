@@ -1,0 +1,10 @@
+.gradle
+.idea
+build
+out
+data
+diagnostics
+*.log
+.env
+# API 키 파일은 이미지에 넣지 않음 (docker-compose.yml 에서 실행 시 연결)
+src/main/resources/pnc-secret.yml

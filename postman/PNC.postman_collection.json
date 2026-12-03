@@ -1,0 +1,2024 @@
+{
+  "info": {
+    "_postman_id": "9fce8e5d-afd5-4118-95a2-0253ba397e5b",
+    "name": "Park N Checkout (PNC) API",
+    "description": "PNC 백엔드 API. 1) 인증 > 회원가입 또는 로그인을 먼저 실행하면 토큰이 자동 저장됩니다. 2) 검색 > 지도 조회로 lotId 저장. 3) 예약 > 후불 현장결제 예약. 4) 정산 > Express Pay.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// 내일 날짜(KST)를 {{tomorrow}} 로 설정",
+          "const kst = new Date(Date.now() + 9 * 3600 * 1000);",
+          "kst.setUTCDate(kst.getUTCDate() + 1);",
+          "pm.collectionVariables.set('tomorrow', kst.toISOString().slice(0, 10));",
+          "if (!pm.collectionVariables.get('userId')) pm.collectionVariables.set('userId', 'pnc' + Math.floor(Math.random() * 100000));",
+          "if (!pm.collectionVariables.get('userPhone')) pm.collectionVariables.set('userPhone', '010' + String(Math.floor(10000000 + Math.random() * 89999999)));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "userPhone",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "devCode",
+      "value": ""
+    },
+    {
+      "key": "lotId",
+      "value": "1"
+    },
+    {
+      "key": "reservationId",
+      "value": "1"
+    },
+    {
+      "key": "customerKey",
+      "value": ""
+    },
+    {
+      "key": "tomorrow",
+      "value": ""
+    },
+    {
+      "key": "findCode",
+      "value": ""
+    },
+    {
+      "key": "verifyToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. 공통",
+      "item": [
+        {
+          "name": "공개 설정 조회",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/common/config",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "common",
+                "config"
+              ]
+            },
+            "description": "프론트에서 쓰는 공개 키(네이버 지도 Client ID, 토스 클라이언트 키)",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "공통 코드 조회 (차종)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/common/code/CAR_TYPE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "common",
+                "code",
+                "CAR_TYPE"
+              ]
+            },
+            "description": "CAR_TYPE, PAY_TIMING, PAY_METHOD, RESERVATION_STATUS, PAYMENT_STATUS, PAY_CATEGORY, PLACE_TYPE",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. 인증 (조우현)",
+      "item": [
+        {
+          "name": "회원가입 (USER)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "signup"
+              ]
+            },
+            "description": "성공하면 accessToken / refreshToken 이 컬렉션 변수에 자동 저장됩니다. 같은 아이디·전화번호로 두 번 가입하면 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"memberType\": \"USER\",\n  \"userId\": \"{{userId}}\",\n  \"password\": \"password123\",\n  \"passwordConfirm\": \"password123\",\n  \"name\": \"조우현\",\n  \"birthDate\": \"2000-01-01\",\n  \"phone\": \"{{userPhone}}\",\n  \"email\": \"{{userId}}@pnc.dev\",\n  \"address\": \"서울 강남구\",\n  \"carNumber\": \"12가3456\",\n  \"carType\": \"COMPACT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('성공 응답', () => pm.expect(j.success).to.eql(true));",
+                  "if (j.success && j.data) {",
+                  "  pm.collectionVariables.set('accessToken', j.data.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', j.data.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "로그인",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('성공 응답', () => pm.expect(j.success).to.eql(true));",
+                  "if (j.success && j.data) {",
+                  "  pm.collectionVariables.set('accessToken', j.data.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', j.data.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "비회원 인증번호 발송",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/guest/sms/send",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "guest",
+                "sms",
+                "send"
+              ]
+            },
+            "description": "dev-mode 에서는 응답의 devCode 로 인증번호를 확인합니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"01098765432\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('성공', () => pm.expect(j.success).to.eql(true));",
+                  "if (j.data && j.data.devCode) pm.collectionVariables.set('devCode', j.data.devCode);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "비회원 인증 (GUEST 가입)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "signup"
+              ]
+            },
+            "description": "비회원 토큰으로 바뀝니다. 다시 회원으로 테스트하려면 '로그인'을 실행하세요.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"memberType\": \"GUEST\",\n  \"phone\": \"01098765432\",\n  \"verificationCode\": \"{{devCode}}\",\n  \"carNumber\": \"34나5678\",\n  \"carType\": \"SUV\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('성공 응답', () => pm.expect(j.success).to.eql(true));",
+                  "if (j.success && j.data) {",
+                  "  pm.collectionVariables.set('accessToken', j.data.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', j.data.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "토큰 재발급",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('성공 응답', () => pm.expect(j.success).to.eql(true));",
+                  "if (j.success && j.data) {",
+                  "  pm.collectionVariables.set('accessToken', j.data.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', j.data.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "로그아웃",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "세션 is_active=false. 이후 같은 토큰은 401."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1-1. 아이디·비밀번호 찾기 (조우현)",
+      "item": [
+        {
+          "name": "아이디 찾기 - 코드 보내기",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/find/id/code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "find",
+                "id",
+                "code"
+              ]
+            },
+            "description": "이름+이메일로 1회성 코드 발송. 메일 서버 미설정(개발 모드)이면 응답 devCode 로 확인",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"조우현\",\n  \"email\": \"{{userId}}@pnc.dev\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);",
+                  "const d = pm.response.json().data; if (d.devCode) pm.collectionVariables.set('findCode', d.devCode);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "아이디 찾기 - 코드 확인",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/find/id/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "find",
+                "id",
+                "verify"
+              ]
+            },
+            "description": "verified=true 면 verifyToken 발급 (틀려도 HTTP 200 + verified=false)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userId}}@pnc.dev\",\n  \"code\": \"{{findCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);",
+                  "const d = pm.response.json().data; if (d.verifyToken) pm.collectionVariables.set('verifyToken', d.verifyToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "아이디 조회",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/find/id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "find",
+                "id"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"조우현\",\n  \"email\": \"{{userId}}@pnc.dev\",\n  \"verifyToken\": \"{{verifyToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "비밀번호 찾기 - 이름+아이디 확인 후 코드 발송",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/find/pw/code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "find",
+                "pw",
+                "code"
+              ]
+            },
+            "description": "DB 와 일치하지 않으면 404 ACCOUNT_NOT_MATCHED",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"조우현\",\n  \"userId\": \"{{userId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);",
+                  "const d = pm.response.json().data; if (d.devCode) pm.collectionVariables.set('findCode', d.devCode);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "비밀번호 찾기 - 코드 확인",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/find/pw/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "find",
+                "pw",
+                "verify"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"code\": \"{{findCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);",
+                  "const d = pm.response.json().data; if (d.verifyToken) pm.collectionVariables.set('verifyToken', d.verifyToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "새 비밀번호 중복확인",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/password/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "password",
+                "check"
+              ]
+            },
+            "description": "규칙(영문+숫자 8~20자)과 현재 비밀번호와 같은지 확인",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verifyToken\": \"{{verifyToken}}\",\n  \"newPassword\": \"newpass1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "새 비밀번호 생성",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/password/reset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "password",
+                "reset"
+              ]
+            },
+            "description": "성공하면 이 회원의 모든 로그인 세션이 해제됩니다 (다시 로그인 필요)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verifyToken\": \"{{verifyToken}}\",\n  \"newPassword\": \"newpass1234\",\n  \"newPasswordConfirm\": \"newpass1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. 회원 / 설정 (조우현)",
+      "item": [
+        {
+          "name": "내 정보",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/user/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "me"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "회원 차량 정보 등록",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user/car",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "car"
+              ]
+            },
+            "description": "carType: GENERAL / COMPACT(경차) / SUV / EV(전기·친환경) / VAN",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"carNumber\": \"12가3456\",\n  \"carType\": \"COMPACT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "설정 - 내 정보 수정",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "profile"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"010-1234-0000\",\n  \"email\": \"{{userId}}@pnc.dev\",\n  \"birthDate\": \"2001-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "설정 - 새 비밀번호 중복확인",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user/password/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "password",
+                "check"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newPassword\": \"another1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "설정 - 비밀번호 변경",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "password"
+              ]
+            },
+            "description": "변경 후 다른 기기의 로그인은 해제됩니다",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"password123\",\n  \"newPassword\": \"another1234\",\n  \"newPasswordConfirm\": \"another1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. 검색 (김상윤)",
+      "item": [
+        {
+          "name": "지도 드래그 영역 주차장 조회",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/parking/map?swLat=37.490&swLng=127.018&neLat=37.506&neLng=127.038",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parking",
+                "map"
+              ],
+              "query": [
+                {
+                  "key": "swLat",
+                  "value": "37.490"
+                },
+                {
+                  "key": "swLng",
+                  "value": "127.018"
+                },
+                {
+                  "key": "neLat",
+                  "value": "37.506"
+                },
+                {
+                  "key": "neLng",
+                  "value": "127.038"
+                }
+              ]
+            },
+            "description": "화면 남서/북동 좌표. 첫 번째 결과의 lotId 가 {{lotId}} 에 저장됩니다.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('성공', () => pm.expect(j.success).to.eql(true));",
+                  "const list = Array.isArray(j.data) ? j.data : (j.data && j.data.lots) || [];",
+                  "if (list.length) pm.collectionVariables.set('lotId', list[0].lotId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "키워드 검색 (장소/주차장명/주소)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/parking/search?keyword=강남역&lat=37.5665&lng=126.9780",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parking",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "keyword",
+                  "value": "강남역"
+                },
+                {
+                  "key": "lat",
+                  "value": "37.5665",
+                  "description": "(선택) 지금 지도 가운데 - 같은 이름 장소가 여러 곳이면 가까운 곳"
+                },
+                {
+                  "key": "lng",
+                  "value": "126.9780",
+                  "description": "(선택)"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('성공', () => pm.expect(j.success).to.eql(true));",
+                  "const list = Array.isArray(j.data) ? j.data : (j.data && j.data.lots) || [];",
+                  "if (list.length) pm.collectionVariables.set('lotId', list[0].lotId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "LLM 자연어 맞춤 검색 (Gemini)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/parking/search/ai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parking",
+                "search",
+                "ai"
+              ]
+            },
+            "description": "3단계 순서: ① 문장의 핵심 키워드 → 조건에 맞는 주차장 → ② 위치 기준 반경 1km → ③ 정렬. sort: AI(AI 추천순, 기본) / DISTANCE(거리순) / PRICE_ASC(저렴한순) / PRICE_DESC(높은가격순). 응답 criteria.keywords / stages / sort / aiBasis / aiOrder 확인. engine 이 GEMINI(...) 면 LLM 사용, RULE 이면 규칙 기반 대체.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"용산역 주변에 저렴한 주차장\",\n  \"lat\": 37.5298,\n  \"lng\": 126.9648,\n  \"sort\": \"AI\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('성공', () => pm.expect(j.success).to.eql(true));",
+                  "const list = Array.isArray(j.data) ? j.data : (j.data && j.data.lots) || [];",
+                  "if (list.length) pm.collectionVariables.set('lotId', list[0].lotId);",
+                  "pm.test('반경 1km', () => pm.expect(j.data.criteria.radiusMeters).to.eql(1000));",
+                  "pm.test('1단계 >= 2단계', () => pm.expect(j.data.stages.keywordMatched).to.be.at.least(j.data.stages.withinRadius));",
+                  "pm.test('AI 추천순 + 저렴한 의도면 저렴한 순', () => { if (j.data.sort !== 'AI' || j.data.criteria.sortBy !== 'PRICE') return; const v = j.data.lots.filter(l => l.free || l.hourlyFee > 0).map(l => l.free ? 0 : l.hourlyFee); for (let i = 1; i < v.length; i++) pm.expect(v[i]).to.be.at.least(v[i-1]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "장소 이름으로 AI 검색 (서울시청)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/parking/search/ai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parking",
+                "search",
+                "ai"
+              ]
+            },
+            "description": "장소 목록에 없는 장소 이름도 좌표로 찾는지 확인 (네이버 지역 검색 키 필요). 못 찾으면 lots 가 비고 message 에 '위치를 찾지 못했습니다'.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"서울시청에서 제일 저렴한 곳\",\n  \"lat\": 35.8714,\n  \"lng\": 128.6014\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('성공', () => pm.expect(j.success).to.eql(true));",
+                  "pm.test('지도(대구)가 아니라 서울시청 근처', () => { if (!j.data.center) return; pm.expect(j.data.center.lat).to.be.within(37.4, 37.7); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "주차장 상세 및 요금",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/parking/{{lotId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parking",
+                "{{lotId}}"
+              ]
+            },
+            "description": "date=yyyy-MM-dd 쿼리로 특정 날짜 요금 조회 가능. upcomingFees 에 14일 요금 캘린더.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "주차장 실시간 잔여면",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/parking/{{lotId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parking",
+                "{{lotId}}",
+                "status"
+              ]
+            },
+            "description": "한국교통안전공단 연동 주차장이면 KOTSA_REALTIME, 아니면 INTERNAL(앱 예약 현황)",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3-1. 즐겨찾기 (김상윤)",
+      "item": [
+        {
+          "name": "즐겨찾기 저장",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/favorite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorite"
+              ]
+            },
+            "description": "검색 결과의 별. 이미 저장돼 있으면 그대로(순서 유지). 먼저 '3. 검색' 을 실행하면 lotId 가 채워집니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lotId\": {{lotId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "즐겨찾기 목록 (저장한 순서)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorite"
+              ]
+            },
+            "description": "order 1 부터 저장한 순서. lot 에 오늘 요금 포함."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('성공', () => pm.expect(j.success).to.eql(true));",
+                  "pm.test('저장한 순서', () => j.data.forEach((f, i) => pm.expect(f.order).to.eql(i + 1)));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "즐겨찾기 해제",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorite/{{lotId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorite",
+                "{{lotId}}"
+              ]
+            },
+            "description": "없어도 성공으로 응답."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. 결제수단 (조우현)",
+      "item": [
+        {
+          "name": "카드 등록 준비 (customerKey 발급)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/payment/card/prepare",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payment",
+                "card",
+                "prepare"
+              ]
+            },
+            "description": "실제 카드 등록은 토스 결제창(브라우저)이 필요합니다. 웹에서 '내 예약 > 결제 카드 > 카드 등록하기' 를 이용하세요."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('성공', () => pm.expect(j.success).to.eql(true));",
+                  "if (j.data) pm.collectionVariables.set('customerKey', j.data.customerKey);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "결제 수단(빌링키) 등록",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/payment/card",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payment",
+                "card"
+              ]
+            },
+            "description": "토스 결제창에서 카드 등록 후 /billing-success.html?authKey=...&customerKey=... 로 돌아올 때 웹이 자동 호출합니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authKey\": \"브라우저 successUrl 의 authKey\",\n  \"customerKey\": \"{{customerKey}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "등록 카드 목록",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/payment/card",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payment",
+                "card"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. 예약 (김상윤)",
+      "item": [
+        {
+          "name": "요금 미리보기 (할인 자동 적용)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservation/quote?lotId={{lotId}}&visitDate={{tomorrow}}&usageHours=3&carType=COMPACT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservation",
+                "quote"
+              ],
+              "query": [
+                {
+                  "key": "lotId",
+                  "value": "{{lotId}}"
+                },
+                {
+                  "key": "visitDate",
+                  "value": "{{tomorrow}}"
+                },
+                {
+                  "key": "usageHours",
+                  "value": "3"
+                },
+                {
+                  "key": "carType",
+                  "value": "COMPACT"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "주차면 예약 - 후불 현장결제",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservation"
+              ]
+            },
+            "description": "카드 없이 바로 테스트 가능. 예약 가능 면수를 넘기면 409 PARKING_FULL (DB 락 기반 오버부킹 차단).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lotId\": \"{{lotId}}\",\n  \"visitDate\": \"{{tomorrow}}\",\n  \"startHour\": 9,\n  \"usageHours\": 2,\n  \"payTiming\": \"POSTPAY\",\n  \"payMethod\": \"ONSITE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.reservationId) pm.collectionVariables.set('reservationId', j.data.reservationId);",
+                  "pm.test('예약 응답', () => pm.expect(pm.response.code).to.be.oneOf([201, 402]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "주차면 예약 - 선불 (등록 카드 즉시 결제)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservation"
+              ]
+            },
+            "description": "카드가 없으면 400 PAYMENT_METHOD_REQUIRED, 결제 실패 시 402 + 실패 사유.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lotId\": \"{{lotId}}\",\n  \"visitDate\": \"{{tomorrow}}\",\n  \"startHour\": 13,\n  \"usageHours\": 2,\n  \"payTiming\": \"PREPAY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.reservationId) pm.collectionVariables.set('reservationId', j.data.reservationId);",
+                  "pm.test('예약 응답', () => pm.expect(pm.response.code).to.be.oneOf([201, 402]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "내 예약 목록 (나의 예약: scope=current)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservation/my?scope=current",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservation",
+                "my"
+              ],
+              "query": [
+                {
+                  "key": "scope",
+                  "value": "current",
+                  "description": "current=진행 중, past=과거예약조회, 생략=전체"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "예약 내역 및 상태 조회",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservation/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservation",
+                "{{reservationId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "주차 예약 취소 및 환불",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservation/{{reservationId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservation",
+                "{{reservationId}}",
+                "cancel"
+              ]
+            },
+            "description": "이용 시작 전까지 취소 가능. 선불 결제분은 토스 결제 취소(환불)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "과거예약조회 (scope=past)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservation/my?scope=past",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservation",
+                "my"
+              ],
+              "query": [
+                {
+                  "key": "scope",
+                  "value": "past"
+                }
+              ]
+            },
+            "description": "출차 완료 또는 이용 종료 후 6시간이 지난 예약"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "과거 예약 선택 삭제",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservationIds\": [{{reservationId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/reservation/history/delete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservation",
+                "history",
+                "delete"
+              ]
+            },
+            "description": "과거 예약만 삭제 가능 (진행 중 예약은 400). 결제 기록 보존을 위해 화면에서만 숨김"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. 정산 (조우현)",
+      "item": [
+        {
+          "name": "출차 및 자동 후불 정산 (Express Pay)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/payment/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payment",
+                "checkout"
+              ]
+            },
+            "description": "exitTime 생략 시 현재 시각. 예약 종료 후 유예 10분을 넘기면 1시간 단위로 초과요금 계산 -> 등록 카드 자동 결제.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservationId\": \"{{reservationId}}\",\n  \"exitTime\": \"{{tomorrow}}T12:30:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('정산 응답', () => pm.expect(pm.response.code).to.be.oneOf([200, 402]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. 관리 (데이터 동기화)",
+      "item": [
+        {
+          "name": "공공데이터 연결 상태 확인",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/parking/data-status?check=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parking",
+                "data-status"
+              ],
+              "query": [
+                {
+                  "key": "check",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "description": "로그인 불필요. keyConfigured / apiCheck.standard(실제 API 1건 요청 결과) / db.publicData(DB 건수) / lastSync(마지막 동기화) / progress(진행 중).",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "공공데이터 다시 받기 (백그라운드)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/sync/parking/start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "sync",
+                "parking",
+                "start"
+              ]
+            }
+          },
+          "description": "바로 응답하고 서버가 백그라운드로 받습니다. 진행 상황은 '공공데이터 연결 상태 확인'의 progress 로 확인.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "전국주차장정보표준데이터 동기화",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/sync/parking?maxPages=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "sync",
+                "parking"
+              ],
+              "query": [
+                {
+                  "key": "maxPages",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "페이지당 1000건. 서버 첫 실행 시 자동으로도 수행됩니다(공공데이터 주차장이 0건일 때)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ],
+          "description": "페이지당 1000건, 끝날 때까지 기다림(1~5분). 화면에서는 /data-check.html 의 [공공데이터 다시 받기]가 같은 일을 백그라운드로 합니다."
+        },
+        {
+          "name": "한국교통안전공단 실시간 ID 연결",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/sync/kotsa?sidoCd=11&maxPages=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "sync",
+                "kotsa"
+              ],
+              "query": [
+                {
+                  "key": "sidoCd",
+                  "value": "11"
+                },
+                {
+                  "key": "maxPages",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "sidoCd: 11 서울, 26 부산, 27 대구, 28 인천, 29 광주, 30 대전, 41 경기"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "연관주차장 재계산",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/places/rebuild",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "places",
+                "rebuild"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

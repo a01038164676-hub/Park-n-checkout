@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#262a2e">
+  <title>회원가입 - PNC</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="shell narrow">
+  <header class="appbar"><a class="back-btn" href="/login.html" aria-label="로그인 화면으로" data-icon="back"></a><h1 id="barTitle">회원가입</h1><span class="spacer"></span></header>
+  <main class="screen-body">
+    <form id="signupForm" novalidate>
+      <div class="field"><label for="name">이름</label><input class="input" id="name" autocomplete="name"></div>
+      <div class="field"><label for="birthDate">생년월일</label><input class="input" id="birthDate" type="date"></div>
+      <div class="field"><label for="phone">전화번호</label><input class="input num" id="phone" type="tel" inputmode="tel" placeholder="010-1234-5678" autocomplete="tel"></div>
+      <div class="field"><label for="carType">차종</label><select class="select" id="carType"></select></div>
+      <div class="field"><label for="carNumber">차량 번호 <span class="opt">(선택)</span></label><input class="input" id="carNumber" placeholder="12가3456"></div>
+      <div class="field"><label for="email">이메일 주소</label><input class="input" id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off"></div>
+      <div class="field"><label for="userId">아이디</label><input class="input" id="userId" autocomplete="username" autocapitalize="off" spellcheck="false"><p class="hint">영문·숫자 4~20자</p></div>
+      <div class="field"><label for="password">비밀번호</label><input class="input" id="password" type="password" autocomplete="new-password"><p class="hint">영문과 숫자를 포함해 8~20자</p></div>
+      <div class="field"><label for="password2">비밀번호 확인</label><input class="input" id="password2" type="password" autocomplete="new-password"><p class="fmsg err" id="pwMatch" role="status" aria-live="polite"></p></div>
+      <div class="field">
+        <label for="payMethod">결제수단</label>
+        <select class="select" id="payMethod">
+          <option value="">선택하세요</option>
+          <option value="CARD">신용·체크카드 (토스페이먼츠에서 카드사 선택)</option>
+          <option value="TOSSPAY" disabled>토스페이 (가맹점 계약 후 사용 가능)</option>
+          <option value="KAKAOPAY" disabled>카카오페이 (가맹점 계약 후 사용 가능)</option>
+          <option value="LATER">나중에 등록하기</option>
+        </select>
+        <p class="hint" id="payHint">카드를 고르면 가입 직후 토스페이먼츠 카드 등록 창으로 이동합니다.</p>
+      </div>
+    </form>
+  </main>
+  <footer class="screen-foot">
+    <a class="btn btn-ghost" href="/login.html">뒤로가기</a>
+    <button type="button" class="btn btn-sign" id="createBtn">생성</button>
+  </footer>
+</div>
+<script src="/js/common.js"></script>
+<script src="/js/signup.js"></script>
+</body>
+</html>

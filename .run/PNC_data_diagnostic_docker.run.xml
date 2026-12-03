@@ -1,0 +1,13 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="PNC 공공데이터 진단 (Docker MySQL)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.pnc.tools.PublicDataDiagnostic" />
+    <module name="park-n-checkout.main" />
+    <shortenClasspath name="MANIFEST" />
+    <option name="PROGRAM_PARAMETERS" value="--profile=docker" />
+    <option name="VM_PARAMETERS" value="-Dsun.stdout.encoding=UTF-8 -Dstdout.encoding=UTF-8" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

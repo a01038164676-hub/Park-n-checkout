@@ -1,0 +1,63 @@
+# =====================================================================
+#  PNC Docker 구성
+#   DB 만 (IntelliJ 에서 앱 실행):  docker compose up -d
+#   DB + 앱 함께:                   docker compose --profile app up -d --build
+#   중지:                           docker compose --profile app down     (데이터는 pnc-mysql 볼륨에 남음)
+#  비밀번호·포트를 바꾸려면 .env.example 을 .env 로 복사해서 수정하세요.
+#  DBeaver: MySQL / localhost / 3307 / pnc / pnc / pncpass  (드라이버 속성 allowPublicKeyRetrieval=true, useSSL=false)
+# =====================================================================
+name: pnc
+
+services:
+  db:
+    image: mysql:8.4
+    container_name: pnc-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${PNC_DB_ROOT_PASSWORD:-pncroot}
+      MYSQL_DATABASE: ${PNC_DB_NAME:-pnc}
+      MYSQL_USER: ${PNC_DB_USER:-pnc}
+      MYSQL_PASSWORD: ${PNC_DB_PASSWORD:-pncpass}
+      TZ: Asia/Seoul
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+09:00
+    ports:
+      # 이미 PC 에 MySQL(3306)이 설치돼 있어도 부딪히지 않게 3307 로 엽니다
+      - "${PNC_DB_PORT:-3307}:3306"
+    volumes:
+      - pnc-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  app:
+    profiles: ["app"]
+    build: .
+    image: pnc-app
+    container_name: pnc-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      PNC_DB_HOST: db
+      PNC_DB_PORT: 3306
+      PNC_DB_NAME: ${PNC_DB_NAME:-pnc}
+      PNC_DB_USER: ${PNC_DB_USER:-pnc}
+      PNC_DB_PASSWORD: ${PNC_DB_PASSWORD:-pncpass}
+      PNC_BASE_URL: ${PNC_BASE_URL:-http://localhost:8080}
+      TZ: Asia/Seoul
+    ports:
+      - "8080:8080"
+    volumes:
+      # API 키 파일은 이미지에 넣지 않고 실행할 때 연결 (읽기 전용)
+      - ./src/main/resources/pnc-secret.yml:/app/config/pnc-secret.yml:ro
+
+volumes:
+  pnc-mysql:

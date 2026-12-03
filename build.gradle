@@ -1,0 +1,60 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.4.5'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.pnc'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+
+    // H2: local 프로필 DB + DBeaver 접속용 TCP 서버(H2DbeaverServer)에서 직접 사용
+    implementation 'com.h2database:h2'
+    runtimeOnly 'com.mysql:mysql-connector-j'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-parameters'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    systemProperty 'file.encoding', 'UTF-8'
+}
+
+// 공공데이터 연결 진단 (서버를 켜지 않고 단독 실행): ./gradlew diagnoseData   (MySQL: -PdiagArgs="--profile=mysql")
+tasks.register('diagnoseData', JavaExec) {
+    group = 'pnc'
+    description = '공공데이터 API·네트워크·DB 연결을 진단하고 diagnostics/ 폴더에 보고서를 저장합니다.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.pnc.tools.PublicDataDiagnostic'
+    workingDir = projectDir
+    jvmArgs '-Dsun.stdout.encoding=UTF-8', '-Dstdout.encoding=UTF-8'
+    if (project.hasProperty('diagArgs')) {
+        args project.property('diagArgs').toString().split(' ')
+    }
+}

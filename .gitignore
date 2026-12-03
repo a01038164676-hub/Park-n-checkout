@@ -1,0 +1,16 @@
+.gradle/
+build/
+out/
+.idea/
+*.iml
+*.log
+/data/
+
+# API 키가 들어있는 설정 파일 - 절대 커밋하지 마세요
+src/main/resources/pnc-secret.yml
+
+# 공공데이터 진단 보고서 (서비스 키는 가려져 있음)
+/diagnostics/
+
+# docker compose 비밀번호 설정
+.env

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#262a2e">
+  <title>비밀번호 찾기 - PNC</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="shell narrow">
+  <header class="appbar"><button type="button" class="back-btn" id="backBtn" aria-label="이전 단계로" data-icon="back"></button><h1 id="barTitle">비밀번호 찾기</h1><span class="spacer"></span></header>
+
+  <!-- 1단계: 이름 + 아이디 확인 -->
+  <main class="screen-body" id="identifyView">
+    <form id="identifyForm" novalidate>
+      <div class="field">
+        <label for="name">이름</label>
+        <input class="input" id="name" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="userId">아이디</label>
+        <input class="input" id="userId" autocomplete="username" autocapitalize="off" spellcheck="false">
+      </div>
+    </form>
+  </main>
+  <footer class="screen-foot" id="identifyFoot">
+    <button type="button" class="btn btn-sign right" id="identifyBtn">비밀번호 찾기</button>
+  </footer>
+
+  <!-- 2단계: 가입 이메일로 받은 코드 확인 -->
+  <main class="screen-body" id="verifyView" hidden>
+    <p class="screen-lead" id="verifyLead"></p>
+    <p class="dev-code" id="devCode" hidden></p>
+    <div class="field">
+      <label for="code">코드</label>
+      <div class="inline">
+        <input class="input num" id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+        <button type="button" class="btn btn-ghost" id="checkCode">확인</button>
+      </div>
+      <p class="fmsg" id="codeMsg" role="status" aria-live="polite"></p>
+    </div>
+    <button type="button" class="link-btn" id="resend">코드 다시 보내기</button>
+  </main>
+  <footer class="screen-foot" id="verifyFoot" hidden>
+    <button type="button" class="btn btn-sign right" id="verifyNext">다음</button>
+  </footer>
+
+  <!-- 3단계: 새 비밀번호 생성 -->
+  <main class="screen-body" id="newView" hidden>
+    <form id="newForm" novalidate>
+      <div class="field">
+        <label for="newPw">새 비밀번호</label>
+        <div class="inline">
+          <input class="input" id="newPw" type="password" autocomplete="new-password">
+          <button type="button" class="btn btn-ghost" id="checkPw">중복확인</button>
+        </div>
+        <p class="hint">영문과 숫자를 포함해 8~20자</p>
+        <p class="fmsg" id="pwMsg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="newPw2">비밀번호 확인</label>
+        <input class="input" id="newPw2" type="password" autocomplete="new-password">
+      </div>
+    </form>
+  </main>
+  <footer class="screen-foot" id="newFoot" hidden>
+    <button type="button" class="btn btn-sign right" id="createPw">새 비밀번호 생성</button>
+  </footer>
+</div>
+<script src="/js/common.js"></script>
+<script src="/js/find-pw.js"></script>
+</body>
+</html>

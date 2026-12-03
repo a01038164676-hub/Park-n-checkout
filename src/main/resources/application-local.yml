@@ -1,0 +1,10 @@
+# local 프로필: H2 파일 DB (프로젝트 폴더의 ./data/pnc.mv.db)
+# DBeaver 는 이 파일을 직접 열지 말고, 서버가 여는 접속 포트로 붙습니다 (H2DbeaverServer, 기본 9092)
+#   URL: jdbc:h2:tcp://localhost:9092/pnc   사용자 sa / 비밀번호 비움  (서버 시작 로그에도 출력)
+# AUTO_SERVER=TRUE 는 DBeaver 가 먼저 파일을 열고 있어도 서버 시작이 실패하지 않게 하는 안전장치입니다.
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/pnc;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;AUTO_SERVER=TRUE;LOCK_TIMEOUT=10000
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
